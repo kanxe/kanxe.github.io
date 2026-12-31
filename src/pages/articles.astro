@@ -1,0 +1,16 @@
+---
+import Layout from '../components/Layout.astro';
+import List from '../components/List.astro';
+import {entries} from '../catalog.js';
+const tags = [...new Set(entries.flatMap(item => item.tags))];
+---
+<Layout title="文章" section="articles">
+  <div class="page-head">
+    <h1>文章</h1>
+    {tags.length>0 && <div class="tags" role="group" aria-label="按标签筛选">
+      <button data-tag="" aria-pressed="true">全部</button>
+      {tags.map(tag => <button data-tag={tag} aria-pressed="false">{tag}</button>)}
+    </div>}
+  </div>
+  <List items={entries}/>
+</Layout>

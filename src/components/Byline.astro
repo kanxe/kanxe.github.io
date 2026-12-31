@@ -1,0 +1,12 @@
+---
+import Avatar from './Avatar.astro';
+const {people, limit = people.length} = Astro.props;
+---
+<div class="byline">
+  {people.slice(0,limit).map(person =>
+    <a class="person" href={person.path}>
+      <Avatar person={person}/><span>{person.name}</span>
+    </a>
+  )}
+  {people.length > limit && <a class="others" href="/authors/">另有 {people.length-limit} 位作者</a>}
+</div>

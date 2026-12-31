@@ -1,0 +1,20 @@
+---
+import Avatar from '../../components/Avatar.astro';
+import Layout from '../../components/Layout.astro';
+import List from '../../components/List.astro';
+import {authors,entries} from '../../catalog.js';
+export function getStaticPaths() {
+  return Object.keys(authors).map(id => ({params:{id}}));
+}
+const {id} = Astro.params;
+const person = authors[id];
+---
+<Layout title={person.name} section="authors">
+  <div class="page-head">
+    <div class="profile"><Avatar person={person} /><h1>{person.name}</h1></div>
+    <p>{person.bio}</p>
+    {person.github && <a class="back" href={person.github}>GitHub</a>}
+    {person.homepage && person.homepage.replace(/\/$/,"") !== person.github && <a class="back" href={person.homepage}>个人主页</a>}
+  </div>
+  <List items={entries.filter(item => item.authors.includes(id))} />
+</Layout>

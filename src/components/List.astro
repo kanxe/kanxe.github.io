@@ -1,0 +1,21 @@
+---
+import Avatar from './Avatar.astro';
+const {items} = Astro.props;
+---
+<div class="entries">
+  {items.map(item => (
+    <a class:list={["entry",{"line-art":item.lineArt}]} href={item.path} data-tags={JSON.stringify(item.tags)}>
+      <aside><time datetime={item.date}>{item.date.replaceAll('-','.')}</time></aside>
+      <div>
+        <h3>{item.title}</h3>
+        <p>{item.summary}</p>
+        <span class="signature" title={item.people.map(person => person.name).join('、')}>
+          {item.people.slice(0,3).map(person => <Avatar person={person} />)}
+          <span>{item.people.slice(0,3).map(person => person.name).join(' ∧ ')}
+          {item.people.length>3 && ` 等 ${item.people.length} 人`}</span>
+        </span>
+      </div>
+      {item.cover && <img class="plot" src={item.cover} alt="" />}
+    </a>
+  ))}
+</div>

@@ -1,0 +1,17 @@
+---
+import Avatar from '../../components/Avatar.astro';
+import Layout from '../../components/Layout.astro';
+import {authors} from '../../catalog.js';
+---
+<Layout title="作者" section="authors">
+  <div class="page-head">
+    <h1>作者</h1>
+    <p>kanxe 在逻辑语中意为「合取」。我们用 ∧ 连接共同署名的作者。</p>
+  </div>
+  <div class="authors">
+    {Object.values(authors).map(person => <a href={person.path}>
+      <div class="profile"><Avatar person={person} /><h2>{person.name}</h2></div>
+      <p>{person.bio}</p>
+    </a>)}
+  </div>
+</Layout>

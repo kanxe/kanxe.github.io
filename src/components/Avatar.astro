@@ -1,0 +1,7 @@
+---
+const { person } = Astro.props;
+---
+<img alt="" src={person.photo || person.fallback}
+  data-fallback={person.photo ? person.fallback : undefined}
+  style={`--hue:${person.hue}deg`}
+  class:list={["avatar",{generated:!person.photo}]} referrerpolicy="no-referrer" />

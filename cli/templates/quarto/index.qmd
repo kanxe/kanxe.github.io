@@ -1,0 +1,31 @@
+---
+title: "投影长度的小实验"
+lang: zh
+format:
+  html:
+    toc: false
+    html-math-method: mathml
+    embed-resources: false
+    include-in-header:
+      text: |
+        <style>main { max-width: 42rem; } input { width: min(100%, 21rem); } output { font-variant-numeric: tabular-nums; }</style>
+---
+
+向量 $x = (3,4)$ 在单位向量 $u=(\cos\theta, \sin\theta)$ 上的有向投影长度为 $3\cos\theta + 4\sin\theta$。
+
+```{=html}
+<label for="angle">方向角 θ</label>
+<input type="range" min="0" max="90" value="0" id="angle">
+<p><output for="angle" id="projection">0° · 投影长度 3.000</output></p>
+<script>
+const angle = document.getElementById('angle');
+angle.addEventListener('input', () => {
+  const radians = Number(angle.value) * Math.PI / 180;
+  const length = 3 * Math.cos(radians) + 4 * Math.sin(radians);
+  document.getElementById('projection').value =
+    angle.value + '° · 投影长度 ' + length.toFixed(3);
+});
+</script>
+```
+
+把方向角调到约 53° 时，投影长度接近 5。这正是向量本身的长度。

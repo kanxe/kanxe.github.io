@@ -1,0 +1,53 @@
+name: Kanxe CLI
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['cli-v*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.sum
+      - run: go test ./... && go vet ./...
+        working-directory: cli
+      - name: Cross compile
+        if: startsWith(github.ref, 'refs/tags/cli-v')
+        working-directory: cli
+        run: |
+          mkdir out
+          for target in linux-amd64 linux-arm64 windows-amd64 darwin-amd64 darwin-arm64; do
+            ext=""
+            export GOOS=${target%-*} GOARCH=${target#*-} CGO_ENABLED=0
+            if [[ "$GOOS" == windows ]]; then ext=.exe; fi
+            go build -trimpath -ldflags="-s -w -X main.version=${GITHUB_REF_NAME#cli-v}" -o "out/kanxe-$target$ext" .
+          done
+          cd out
+          sha256sum kanxe-* > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/cli-v')
+        with:
+          name: cli
+          path: cli/out
+  release:
+    if: startsWith(github.ref, 'refs/tags/cli-v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cli
+          path: out
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

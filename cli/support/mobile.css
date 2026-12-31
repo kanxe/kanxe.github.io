@@ -1,0 +1,9 @@
+@media (max-width: 700px) {
+  :root { --search-bar-width: clamp(7rem, 36vw, 12rem) }
+  .header-title h1 { font-size: 1.125rem }
+  main .titlepage h1 { font-size: 1.8rem }
+  main code.hl.lean.block { font-size: .94rem; overflow-x: auto; line-height: 1.6 }
+}
+@media (hover: none) {
+  [data-tippy-root]:has(.tactic-state) { display:none }
+}

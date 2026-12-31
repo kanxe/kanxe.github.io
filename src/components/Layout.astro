@@ -1,0 +1,42 @@
+---
+import {entries, nav} from "../catalog.js";
+const {title, section} = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title} · kanxe</title>
+  <script is:inline>try {document.documentElement.dataset.theme=localStorage.getItem('kanxe-theme')||'day'} catch {}</script>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="alternate" type="application/rss+xml" title="kanxe" href="/rss.xml" />
+  <script is:inline src="/ui.js" defer></script>
+  <noscript><style is:inline>.tools, .tags { display:none }</style></noscript>
+</head>
+<body id="top">
+<header><div class="wrap bar">
+  <a href="/" class="brand" aria-label="kanxe 首页"><span class="mark"></span>kanxe</a>
+  <nav aria-label="主导航">{Object.entries(nav).map(([id, name]) => <a aria-current={section===id ? "page" : undefined} href={id ? "/"+id+"/" : "/"}>{name}</a>)}</nav>
+  <div class="tools">
+    <button id="search" class="icon" aria-label="搜索文章"><svg aria-hidden="true" viewBox="0 0 24 24" class="search"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/></svg></button>
+    <button id="theme" class="icon" aria-label="切换配色"><svg aria-hidden="true" viewBox="0 0 24 24" class="moon"><path d="M20.6 14.2A9 9 0 0 1 9.8 3.4a9 9 0 1 0 10.8 10.8Z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+  </div>
+</div></header>
+<main class="wrap"><slot /></main>
+<footer class="wrap">
+  <a href="/rss.xml">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="19" r="1.6" fill="currentColor" stroke="none"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>
+    RSS 订阅
+  </a>
+  <a href="#top">回到顶部<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14M6 14l6-6 6 6M12 8v13"/></svg></a>
+</footer>
+<dialog aria-label="搜索文章">
+  <div class="dialog-head"><input type="search" aria-label="输入标题、摘要或作者" placeholder="搜索标题、摘要或作者" autofocus><button class="icon" aria-label="关闭搜索"><svg aria-hidden="true" viewBox="0 0 24 24" class="close"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
+  <div id="results">
+  {entries.map(item => <a href={item.path} data-info={[item.summary,...item.tags,...item.people.map(p=>p.name)].join(" ")}>{item.title}</a>)}
+  <p hidden>没有找到相关文章，试试其他关键词。</p>
+</div>
+</dialog>
+</body>
+</html>

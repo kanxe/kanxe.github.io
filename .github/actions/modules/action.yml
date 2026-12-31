@@ -1,0 +1,26 @@
+name: Render kanxe modules
+description: Build only modules referenced by published posts
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: site/cli/go.mod
+        cache: false
+    - uses: quarto-dev/quarto-actions/setup@v2
+      with:
+        version: '1.8.27'
+    - name: Install Lean toolchain manager
+      shell: bash
+      run: |
+        curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+    - name: Build modules
+      shell: bash
+      run: |
+        (cd site/cli && go build -o "$RUNNER_TEMP/kanxe" .)
+        cd content
+        test ! -e .kanxe && test ! -L .kanxe
+        test ! -e .kanxe.toml && test ! -L .kanxe.toml
+        touch .kanxe.toml
+        "$RUNNER_TEMP/kanxe" render --published

@@ -1,0 +1,33 @@
+---
+import Layout from '../../components/Layout.astro';
+import Byline from '../../components/Byline.astro';
+import ResearchView from '../../components/ResearchView.astro';
+import {entries} from '../../catalog.js';
+export function getStaticPaths() {
+  return entries.map(item => ({params:{id:item.id},props:{item}}));
+}
+const {item} = Astro.props;
+const links = {quarto:'阅读完整报告',verso:'查看形式化证明',external:'访问研究成果'};
+---
+<Layout title={item.title} section="articles">
+  <article class:list={["reading",{"line-art":item.lineArt}]}>
+    <h1>{item.title}</h1>
+    <div class="meta">
+      <Byline people={item.people} />
+      <time datetime={item.date}>{item.date.replaceAll('-','.')}</time>
+      {item.updated && <time datetime={item.updated}>更新于 {item.updated}</time>}
+    </div>
+    {item.headings?.length>1 && <details>
+      <summary>文章目录</summary>
+      <ol>{item.headings.map(heading => <li><a href={'#'+heading.id}>{heading.text}</a></li>)}</ol>
+    </details>}
+    {item.html ? <div class="prose" set:html={item.html}/> : !item.embed && <p>{item.summary}</p>}
+    {item.embed && <ResearchView item={item} />}
+    <div class="resources">
+      {item.url && !item.embed && <a class="back" href={item.url}>{links[item.format] || '相关链接'}</a>}
+      {item.pdf && <a class="back" href={item.pdf}>阅读 PDF</a>}
+      {item.source && <a class="back" href={item.source}>源码</a>}
+      {item.doi && <a class="back" href={'https://doi.org/'+item.doi}>DOI</a>}
+    </div>
+  </article>
+</Layout>

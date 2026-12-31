@@ -1,0 +1,8 @@
+---
+const {item} = Astro.props;
+const url = new URL(item.embed);
+const src = url.origin === Astro.site?.origin ? url.pathname + url.search + url.hash : url.href;
+---
+<div class="research-view">
+  <iframe title={item.title} src={src} referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>

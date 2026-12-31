@@ -1,0 +1,53 @@
+html.embedded {
+  --paper:#fbfaf7; --ink:#1b2432; --accent:#2449ae; --wash:#f0f2f7;
+  --verso-code-color:var(--ink); --verso-text-color:var(--ink);
+  --verso-structure-color:var(--ink); --verso-info-color:var(--ink);
+  height:auto; min-height:0; background:var(--paper);
+}
+html.embedded[data-theme=night] {
+  color-scheme:dark;
+  --paper:#141a24; --ink:#ecedf4; --accent:#9fbaff; --wash:#212a38;
+}
+.embedded body, .embedded .with-toc, .embedded #quarto-content,
+.embedded main, .embedded main .content-wrapper, .embedded main section, .embedded .titlepage {
+  display:flow-root; margin:0; padding:0; min-height:0; height:auto;
+  width:100%; max-width:none; background:transparent; color:var(--ink);
+}
+.embedded body { font:1.1rem/1.9 Georgia,"Songti SC","Noto Serif CJK SC",serif }
+.embedded body > header, .embedded #toggle-toc-click, .embedded .with-toc #toc, .embedded .toc-backdrop,
+.embedded .titlepage > h1, .embedded .authors, .embedded #title-block-header { display:none }
+.embedded main p { margin:0 0 1em; color:var(--ink); font:inherit }
+.embedded main p:last-of-type { margin-bottom:0 }
+.embedded main code.hl.lean.block {
+  display:block; box-sizing:border-box; margin:1em 0; padding:16px; width:100%;
+  overflow:auto; background:var(--wash); color:var(--ink);
+  font:1rem/1.75 "SFMono-Regular",Consolas,monospace;
+}
+.embedded .hl.lean .tactic > label, .embedded .hl.lean .tactic > label .token {
+  color:var(--accent); cursor:pointer; text-decoration:underline dotted;
+  text-underline-offset:4px;
+}
+.embedded .hl.lean .tactic-state { background:var(--paper); color:var(--ink); border-color:var(--accent) }
+.embedded:has(.tactic-toggle:checked) [data-tippy-root]:has(.tactic-state) { display:none }
+.embedded .tippy-box { --verso-code-color:#1b2432 }
+@media (hover:none) {
+  .embedded [data-tippy-root] { display:none }
+}
+.embedded .hl.lean .tactic > label:hover, .embedded .hl.lean .token:hover { background:var(--wash) }
+.embedded #quarto-document-content label { font:1rem system-ui; color:var(--ink) }
+.embedded #angle {
+  display:block; box-sizing:border-box; width:100%; height:44px; margin:0;
+  accent-color:var(--accent); cursor:pointer;
+}
+.embedded #projection {
+  display:block; padding:10px 14px; text-align:center; background:var(--wash);
+  font:500 1.05rem/1.8 system-ui; color:var(--accent); font-variant-numeric:tabular-nums;
+}
+@media(max-width:480px) {
+  .embedded body { font-size:1rem }
+  .embedded main code.hl.lean.block { font-size:.92rem; padding:10px }
+}
+.embedded .hl.lean .case-label:has(input[type="checkbox"])::before { background:var(--accent) }
+.embedded .hl.lean .case-label { cursor:pointer }
+.embedded .hl.lean label:has(:focus-visible),
+.embedded .hl.lean label:has(+ :focus-visible) { outline:2px solid var(--accent); outline-offset:2px }

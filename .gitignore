@@ -1,0 +1,15 @@
+node_modules/
+dist/
+asset-dist/
+.astro/
+.env*
+*.log
+/cli/kanxe
+/cli/kanxe.exe
+/cli/out/
+.lake/
+.quarto/
+__pycache__/
+/examples/quarto/index.html
+/examples/quarto/index_files/
+/examples/verso/build/

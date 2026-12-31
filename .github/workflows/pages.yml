@@ -1,0 +1,61 @@
+name: Publish kanxe
+on:
+  workflow_dispatch:
+    inputs:
+      content_sha:
+        description: 已发布附件的 content 仓库完整提交号
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    env:
+      CONTENT_SHA: ${{ inputs.content_sha }}
+      SITE_URL: https://${{ github.repository_owner }}.github.io
+      ASSET_BASE: https://${{ github.repository_owner }}.github.io/content/assets
+    steps:
+      - name: Require a pinned revision
+        run: '[[ "$CONTENT_SHA" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          path: site
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/content
+          ref: ${{ inputs.content_sha }}
+          path: content
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: site
+      - uses: ./site/.github/actions/modules
+      - run: npm run build
+        working-directory: site
+      - run: node scripts/check-release.js --remote
+        working-directory: site
+      - name: Record revisions
+        run: |
+          echo "site $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "content $CONTENT_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@v4
