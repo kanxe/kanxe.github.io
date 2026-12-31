@@ -12,5 +12,5 @@ const tags = [...new Set(entries.flatMap(item => item.tags))];
       {tags.map(tag => <button data-tag={tag} aria-pressed="false">{tag}</button>)}
     </div>}
   </div>
-  <List items={entries}/>
+  {entries.length ? <List items={entries}/> : <p class="empty">暂无文章。</p>}
 </Layout>

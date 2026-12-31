@@ -85,7 +85,7 @@ kanxe publish note
 
 1. 将 site 和 content 两个目录分别作为同一组织的 OWNER.github.io 和 content 仓库根目录，默认分支 main，启用 GitHub Actions 与 Pages，允许 squash 合并。先部署主站代码，再启用内容工作流。此版以公开仓库及默认组织域名为目标。
 2. 在 GitHub OAuth App 开启 Device Flow，向作者分发公开 Client ID。设备流请求 public_repo。如使用 fine-grained GH_TOKEN，仅为 content 开启 Contents 和 Pull requests 读写、Actions 读取。不要给 CLI 提供管理员令牌。
-3. 在 content 的 Actions secrets 配置 KANXE_DISPATCH_TOKEN，仅授权主站仓库 Actions 写入。没有该密钥时仍可在主站手动执行 Publish kanxe，传入附件工作流的内容提交 SHA。CLI 此时会等待主站确认，超时不代表合并失败。
+3. 主站默认定时检查附件版本，无需密钥。需要立即同步时可在主站手动执行 Publish kanxe，留空输入框。可选的 KANXE_DISPATCH_TOKEN 仅需主站 Actions 写入。CLI 此时会等待主站确认，超时不代表合并失败。
 4. 为 main 配置 check 必须通过及必要审阅。PR 构建与主站编译使用只读作业，部署和跨仓库触发各自隔离。仅合并可信模块。替换附件前按部署手册的 retained-assets 规则保留旧版，回退时使用对应主站版本及内容 SHA。
 5. 在 site/cli 使用 Go 1.25 运行 `go test ./...`、`go vet ./...`、`go build -o kanxe .`。推送 cli-v 开头的版本标签触发五个平台的 Release 和校验清单。样式、模块模板和 KaTeX 资源内置于程序，更新站点样式时同步 cli/preview/style.css。CLI 与主站版本独立。
 6. 维护者本机联调时可在具有 .kanxe.toml 的工作区运行 `kanxe render --published`，然后在 site 中设置 CONTENT_ROOT 指向该工作区并运行 npm run build 和 npm run preview。后处理只复制已发表文章引用的构建结果，缺失时终止发布。
