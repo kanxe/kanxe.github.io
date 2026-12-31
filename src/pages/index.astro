@@ -9,7 +9,7 @@ import {entries, authors} from "../catalog.js";
   <div class="intro">
     <h1>数学与计算札记</h1>
     <p>围绕<span>数据科学</span>与<span>形式化数学</span>，记录研究中的问题、方法与思考。</p>
-    <Byline people={Object.values(authors)} limit={4} />
+    {Object.keys(authors).length > 0 && <Byline people={Object.values(authors)} limit={4} />}
   </div>
   <figure class="diagram" aria-label="三叶结的参数曲面">
     <span class="axis x" aria-hidden="true"><i>x</i></span>
@@ -18,8 +18,8 @@ import {entries, authors} from "../catalog.js";
     <img src="/trefoil.webp" alt="蓝色网格绘制的三叶结，一条闭合曲线绕出三个交叉点">
   </figure>
 </section>
-<section><div class="list-head"><h2>近期更新</h2>
+{entries.length > 0 && <section><div class="list-head"><h2>近期更新</h2>
 <a href="/articles/">全部文章</a></div>
 <List items={entries.slice(0,6)} />
-</section>
+</section>}
 </Layout>

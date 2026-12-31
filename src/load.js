@@ -64,7 +64,7 @@ export async function load() {
       profile.github = 'https://github.com/' + match[1];
       profile.photo = profile.github + '.png?size=128';
     }
-    profile.fallback = profile.avatar || '/day.png';
+    profile.fallback = profile.avatar || '/avatar.svg';
     profile.hue = profile.avatar ? 0 : createHash('sha256').update(id).digest().readUInt16BE(0) % 360;
     profile.path = '/authors/'+id+'/';
     if (profile.avatar && !/^\/[\w.-]+$/.test(profile.avatar)) throw Error('authors.yml 头像路径无效');

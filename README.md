@@ -4,7 +4,7 @@
 
 ## 启动与构建
 
-在 site 内使用 Node 24 和 npm。先执行 npm ci，再执行 npm run dev。默认地址为 http://localhost:4321/ 。内容仓库需要 authors.yml 和 entries/，可用 CONTENT_ROOT 指向其他工作区。前台依赖 public 下的头像，发布前检查作者配置，包括未指定 avatar 时默认使用的 /day.png。样刊图片和文稿需单独获准。
+在 site 内使用 Node 24 和 npm。先执行 npm ci，再执行 npm run dev。默认地址为 http://localhost:4321/ 。内容仓库需要 authors.yml 和 entries/，可用 CONTENT_ROOT 指向其他工作区。前台依赖 public 下的头像，发布前检查作者配置，包括未指定 avatar 时默认使用的 /avatar.svg。样刊图片和文稿需单独获准。
 
 构建前先用 CLI 在写作工作区执行 kanxe render --published。没有模块时可跳过。运行 npm run build，确认 dist/、asset-dist/ 和模块目录，再运行 npm run preview。开发服务未挂载模块构建目录，混合文章请用构建预览。开发服务仍在运行时可追加 -- --port 4322。构建时 SITE_URL 控制 RSS 的域名，ASSET_BASE 控制带散列的附件地址。生产构建使用干净工作区，防止旧附件混入。
 
