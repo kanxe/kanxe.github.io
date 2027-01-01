@@ -5,7 +5,9 @@
 1. 明确批准公开的文件清单。检查两个仓库的待推送历史、暂存区、图片及元数据。确认作者、日期、链接、署名顺序和所有附件。公开 PR、提交历史和 retained-assets 都可以被访问。清理草稿需在上传前完成。
 2. 主站为 kanxe/kanxe.github.io，内容为 kanxe/content。允许 Actions、默认令牌只读、开启 squash。先上传已批准的主站代码。在两个仓库的 Settings → Pages 选择 GitHub Actions，确认 github-pages 环境的部署来源。content/main 上的 authors.yml、entries/ 或 retained-assets/ 发生变化时触发附件发布。仅更新工作流不会发布附件。
 3. main 要求 PR，禁止强推和删除。内容库要求 check 成功并在合并前更新到最新主分支，主站要求 test 成功。检查实际运行后的任务名再设为必需。建议至少一名独立审阅者，尤其是工作流和可执行模块。只有一名维护者时先安排审阅人。CLI 无法绕过审批，首次作者试发使用 --review。
-4. 默认无需跨仓库密钥。附件部署后提供 /content/kanxe-assets.json，主站按五分钟间隔检查并与 /kanxe-sync.json 比较，GitHub 调度可能延迟。无变化时跳过构建。需要立即检查时运行 Publish kanxe，留空输入框。确认 Publish attachments 完成，记录摘要的两个 SHA。在主站 Publish kanxe 输入内容的完整 40 位 SHA。若需要即时推送触发，优先采用仅安装在主站的 GitHub App，授予 Actions 写入，在 notify 作业签发短期安装令牌。现有工作流直接读取 content 的 KANXE_DISPATCH_TOKEN，可使用仅选主站且有期限的细粒度令牌，权限为 Actions 写入。切换 GitHub App 需改造 notify。不要使用个人管理员凭据。参见 [GitHub 工作流调度权限](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)。
+4. 在内容库 Settings → Environments 新建 site-dispatch，限制部署来源为分支 main。在该环境的 Environment secrets 中保存 KANXE_DISPATCH_TOKEN。使用有期限的细粒度令牌，资源所有者选 kanxe，仅选 kanxe.github.io，授予 [Actions 读写](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)。到期前用同等权限的新令牌替换，验证成功后撤销旧令牌。不要使用管理员登录凭据。
+   - 附件部署成功后，notify 会核对 /content/kanxe-assets.json 与内容提交号，再触发主站 Publish kanxe。查阅 notify 摘要并核对主站 workflow_dispatch 运行时间和版本。主站读取最新附件版本，若与 /kanxe-sync.json 一致则跳过构建。
+   - 缺少令牌时 notify 会发出警告。若调用失败，检查令牌是否到期、组织是否批准、目标仓库和权限是否正确。主站保留每五分钟一次的定时检查，实际调度可能延迟。急需补跑时在主站手动运行 Publish kanxe，留空 content_sha。
 5. 主站构建按 SHA 读取内容，检查远程图片和散列后部署。核对 https://kanxe.github.io/kanxe-release.json、RSS、所有文章和作者页、/content/assets/ 下的实际文件及模块交互。用手机和桌面复测，记录两次 Actions 链接和两个提交号。
 
 ## 回退
