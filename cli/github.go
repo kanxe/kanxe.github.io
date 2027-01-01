@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"github.com/zalando/go-keyring"
 	"io"
 	"net/http"
 	"os"
@@ -19,9 +18,14 @@ type obj = map[string]any
 
 var api = "https://api.github.com"
 var client = &http.Client{Timeout: 90 * time.Second}
-var token string
 
 func request(method, url string, data obj, auth bool) ([]byte, int) {
+	if auth && opt["public"] == "" {
+		return authenticatedRequest(method, url, data)
+	}
+	return send(method, url, data, "")
+}
+func send(method, url string, data obj, token string) ([]byte, int) {
 	var buf bytes.Buffer
 	if data != nil {
 		must(json.NewEncoder(&buf).Encode(data))
@@ -30,14 +34,7 @@ func request(method, url string, data obj, auth bool) ([]byte, int) {
 	must(e)
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Content-Type", "application/json")
-	if auth {
-		if token == "" {
-			token = os.Getenv("GH_TOKEN")
-			if token == "" {
-				token, _ = keyring.Get("kanxe", "github")
-			}
-		}
-		require(token != "", "请先运行 kanxe login 或提供 GH_TOKEN")
+	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
 	res, e := client.Do(req)
@@ -80,10 +77,7 @@ func login() {
 		if !time.Now().Before(deadline) {
 			break
 		}
-		var r struct {
-			Token string `json:"access_token"`
-			Error string
-		}
+		var r oauthResponse
 		call("POST", "https://github.com/login/oauth/access_token", obj{"client_id": id, "device_code": code.Device, "grant_type": "urn:ietf:params:oauth:grant-type:device_code"}, &r)
 		switch r.Error {
 		case "authorization_pending":
@@ -93,7 +87,7 @@ func login() {
 			continue
 		}
 		require(r.Token != "", "登录失败 %s", r.Error)
-		must(keyring.Set("kanxe", "github", r.Token))
+		saveSession(id, r)
 		fmt.Println("GitHub 登录成功")
 		return
 	}

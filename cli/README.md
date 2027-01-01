@@ -95,3 +95,9 @@ kanxe publish note
 确认维护者已在远端 main 建立 authors.yml，并且你的作者 ID 已登记。设备授权只需要公开的 Client ID，核对登录账号和应用名称。OAuth 的 [public_repo 范围](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps) 可访问账号有权操作的多个公开仓库。只想授权内容库时可用上文的细粒度令牌，通过安全环境注入。避免把管理员凭据用于写作。
 
 先用 status 查看本地变化，再核对作者顺序、摘要、日期、图注和所有附件。首次发布建议使用 --review，并核对 PR 文件列表。合并后查看文章和模块，再运行 sync。排错见 [故障排查](../docs/troubleshooting.md)，站点发布见 [部署与回退](../docs/deployment.md)。
+
+## 授权续期和公开同步
+
+旧版本只保存访问令牌。升级后请运行一次 `kanxe login` 并在 GitHub 上完成设备授权。新版将访问令牌、刷新令牌和有效期一起保存在系统凭据管理器。使用临时凭据时，CLI 会在发出 API 请求前检查有效期，剩余不足一分钟时自动续期。遇到 401 最多续期并重试一次，403 不会触发续期。可用 `kanxe login --refresh` 验证轮换。刷新令牌过期或授权被撤销时需要重新登录。GH_TOKEN 优先于系统凭据，由提供方管理其有效期。
+
+已初始化的公开仓库可用 `kanxe status --public` 和 `kanxe sync --public` 匿名读取，受 GitHub 未认证请求限额约束。同步会更新本地文件，仍会检查冲突。发布必须使用有权限的凭据。请勿同时运行多个登录或续期命令。

@@ -19,7 +19,7 @@ func fixture(t *testing.T) {
 	cfg.Author = "day"
 	cfg.Repo = "demo/content"
 	cfg.Site = ""
-	token = "mock"
+	t.Setenv("GH_TOKEN", "mock")
 	opt = map[string]string{}
 	write("authors.yml", []byte("day:\n  name: Day\nlin:\n  name: Lin\n"))
 }
