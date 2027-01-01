@@ -107,7 +107,7 @@ func TestGitHub(t *testing.T) {
 					if len(changes) != 1 || changes[0].(obj)["path"] != path {
 						t.Error("scope")
 					}
-					reply(obj{"sha": "updated"})
+					reply(obj{"sha": "updated", "tree": changes})
 				case "/git/commits", "/git/refs":
 					reply(obj{"sha": "commit"})
 				case "/pulls":
