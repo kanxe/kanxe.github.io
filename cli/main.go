@@ -30,11 +30,11 @@ var root *os.Root
 
 const usage = `kanxe · 写作工具
 init [目录] --author day [--repo owner/content] [--site owner/owner.github.io] [--editor code]
-login [--client-id GitHub-OAuth-App-ID]
+login [--client-id GitHub-OAuth-App-ID]     login --refresh
 new [id] [--template markdown|math|quarto|lean|mixed|external] [--title 标题] [--authors day,lin] [--open]
 add quarto|lean 名称 [--id 文章]     list     edit [id]     check [id]
 preview [id] [--build] [--no-open] [--port 4321]     render [id]
-status     sync     publish [id] [--review]     update     version
+status [--public]     sync [--public]     publish [id] [--review]     update     version
 在文章目录中可省略 id。发布前请写好摘要并将 draft 改为 false。`
 
 func must(e error) {
@@ -105,7 +105,7 @@ func main() {
 		}
 		k := v[2:]
 		switch k {
-		case "open", "no-open", "review", "published", "build":
+		case "public", "refresh", "open", "no-open", "review", "published", "build":
 			opt[k] = "yes"
 		case "author", "authors", "repo", "site", "editor", "template", "id", "title", "client-id", "port", "url":
 			i++
@@ -115,6 +115,8 @@ func main() {
 			panic("未知选项 " + v)
 		}
 	}
+	require(opt["public"] == "" || cmd == "sync" || cmd == "status", "--public 仅用于 sync 或 status")
+	require(opt["refresh"] == "" || cmd == "login", "--refresh 仅用于 login")
 	switch cmd {
 	case "version", "--version":
 		fmt.Println(version)
@@ -123,6 +125,12 @@ func main() {
 		fmt.Println(usage)
 		return
 	case "login":
+		if opt["refresh"] != "" {
+			require(os.Getenv("GH_TOKEN") == "", "请先取消当前终端的 GH_TOKEN 覆盖")
+			renew(loadSession())
+			fmt.Println("GitHub 授权续期成功")
+			return
+		}
 		login()
 		return
 	case "init":

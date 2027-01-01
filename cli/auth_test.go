@@ -33,8 +33,8 @@ func TestDeviceLogin(t *testing.T) {
 		return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(result))}, nil
 	})}
 	login()
-	v, e := keyring.Get("kanxe", "github")
-	if e != nil || v != "test-credential" {
+	v := loadSession()
+	if v.Access != "test-credential" || v.ClientID != "test-app" {
 		t.Fatal("credential was not stored")
 	}
 }

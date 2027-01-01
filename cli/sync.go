@@ -225,7 +225,7 @@ func publish(id string) {
 		fmt.Println("上传", f)
 	}
 	require(len(changes) > 0, "没有待发布的更改")
-	var t, c revision
+	var t, c struct{ SHA string }
 	call("POST", "/git/trees", obj{"base_tree": r.Tree.SHA, "tree": changes}, &t)
 	call("POST", "/git/commits", obj{"message": "更新文章 " + p.Title, "tree": t.SHA, "parents": []string{r.SHA}}, &c)
 	branch := fmt.Sprintf("kanxe/%s-%d", id, time.Now().UnixNano())

@@ -19,7 +19,7 @@ func fixture(t *testing.T) {
 	cfg.Author = "day"
 	cfg.Repo = "demo/content"
 	cfg.Site = ""
-	token = "mock"
+	t.Setenv("GH_TOKEN", "mock")
 	opt = map[string]string{}
 	write("authors.yml", []byte("day:\n  name: Day\nlin:\n  name: Lin\n"))
 }
@@ -107,7 +107,7 @@ func TestGitHub(t *testing.T) {
 					if len(changes) != 1 || changes[0].(obj)["path"] != path {
 						t.Error("scope")
 					}
-					reply(obj{"sha": "updated"})
+					reply(obj{"sha": "updated", "tree": changes})
 				case "/git/commits", "/git/refs":
 					reply(obj{"sha": "commit"})
 				case "/pulls":
